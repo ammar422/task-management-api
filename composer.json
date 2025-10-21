@@ -29,7 +29,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/Http/Helpers/ApiResponse.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -75,12 +78,12 @@
     "extra": {
         "laravel": {
             "dont-discover": []
+        },
+        "merge-plugin": {
+            "include": [
+                "Modules/*/composer.json"
+            ]
         }
-    },
-    "merge-plugin": {
-        "include": [
-            "Modules/*/composer.json"
-        ]
     },
     "config": {
         "optimize-autoloader": true,
