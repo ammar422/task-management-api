@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use App\Helpers\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
+use App\Http\Helpers\ApiResponse;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
