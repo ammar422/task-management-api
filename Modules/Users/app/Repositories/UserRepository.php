@@ -50,7 +50,8 @@ class  UserRepository
 
     public function getTrashed($filters = [])
     {
-        $trashed  = User::onlyTrashed()->query();
+        $trashed  = User::query();
+        $trashed->onlyTrashed();
         if (!empty($filters['role'])) {
             $trashed->where('role', $filters['role']);
         }
