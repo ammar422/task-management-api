@@ -5,8 +5,10 @@ namespace Modules\Users\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Modules\Users\Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Modules\Tasks\Models\Task;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
 // use Modules\Users\Database\Factories\UserFactory;
@@ -65,6 +67,15 @@ class User extends Authenticatable implements JWTSubject
     {
         return [];
     }
+
+
+
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
     protected static function newFactory(): UserFactory
     {
         return UserFactory::new();
