@@ -1,5 +1,5 @@
 <?php
-namespace Modules\Users\Tests\Feature;
+namespace Modules\Users\Tests\Unit;
 
 use Tests\TestCase;
 use Modules\Users\Models\User;

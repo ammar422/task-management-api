@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Tasks\Tests\Feature;
+namespace Modules\Tasks\Tests\Unit;
 
 use Tests\TestCase;
 use Modules\Users\Models\User;
