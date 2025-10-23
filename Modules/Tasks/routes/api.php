@@ -13,6 +13,7 @@ Route::middleware(['auth:api'])->prefix('user')->group(function () {
     Route::get('tasks/{id}', [TasksController::class, 'show']);
     Route::put('tasks/{id}', [TasksController::class, 'update']);
     Route::delete('tasks/{id}', [TasksController::class, 'destroy']);
+    Route::patch('tasks/{id}/done', [TasksController::class, 'done']);
 });
 
 // Routes for admin

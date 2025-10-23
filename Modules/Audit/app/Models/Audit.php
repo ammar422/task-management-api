@@ -1,0 +1,46 @@
+<?php
+
+namespace Modules\Audit\Models;
+
+use Modules\Users\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Audit\Database\Factories\AuditFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+// use Modules\Audit\Database\Factories\AuditFactory;
+
+class Audit extends Model
+{
+    use HasFactory, SoftDeletes, HasUuids;
+
+
+    protected $table = "audit_logs";
+    /**
+     * The attributes that are mass assignable.
+     */
+    protected $fillable = [
+        'user_id',
+        'action',
+        'entity',
+        'entity_id',
+        'changes',
+    ];
+
+
+    protected $casts = [
+        'changes'    => 'array',
+    ];
+
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    protected static function newFactory(): AuditFactory
+    {
+        return AuditFactory::new();
+    }
+}

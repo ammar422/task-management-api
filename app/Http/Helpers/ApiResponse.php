@@ -6,14 +6,43 @@ use Illuminate\Http\JsonResponse;
 
 class ApiResponse
 {
-    public static function success(string $message = 'Success', $data = [], int $status = 200): JsonResponse
+    public static function success(string $message = 'Success', $data = null, int $status = 200): JsonResponse
     {
+        $meta = [];
+
+        // Handle Resource Collections that wrap a paginator
+        if ($data instanceof \Illuminate\Http\Resources\Json\ResourceCollection && $data->resource instanceof \Illuminate\Pagination\AbstractPaginator) {
+            $paginator = $data->resource;
+
+            $meta = [
+                'current_page'   => $paginator->currentPage(),
+                'last_page'      => $paginator->lastPage(),
+                'per_page'       => $paginator->perPage(),
+                'total'          => $paginator->total(),
+                'next_page_url'  => $paginator->nextPageUrl(),
+                'prev_page_url'  => $paginator->previousPageUrl(),
+            ];
+        }
+        // Handle direct paginator (without resource)
+        elseif ($data instanceof \Illuminate\Pagination\AbstractPaginator) {
+            $meta = [
+                'current_page'   => $data->currentPage(),
+                'last_page'      => $data->lastPage(),
+                'per_page'       => $data->perPage(),
+                'total'          => $data->total(),
+                'next_page_url'  => $data->nextPageUrl(),
+                'prev_page_url'  => $data->previousPageUrl(),
+            ];
+        }
+
         return response()->json([
             'success' => true,
             'message' => $message,
             'data'    => $data,
+            'meta'    => $meta,
         ], $status);
     }
+
 
     public static function error(string $message = 'Something went wrong', $errors = [], int $status = 400): JsonResponse
     {

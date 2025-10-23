@@ -359,6 +359,68 @@
                 ]
             }
         },
+        "/user/tasks/{id}/done": {
+            "patch": {
+                "tags": [
+                    "User-Tasks"
+                ],
+                "summary": "Mark a task as done (must be owned by user)",
+                "description": "Marks the specified task as completed by setting its status to `done`. Only the task owner can perform this action.",
+                "operationId": "84c29a38ed6d13889c5602bdf4da2b01",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID of the task to mark as done",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Task marked as done successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Success"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Task"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden - Task not owned by user"
+                    },
+                    "404": {
+                        "description": "Task not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/auth/login": {
             "post": {
                 "tags": [
@@ -1083,6 +1145,15 @@
                 },
                 "type": "object"
             },
+            "TaskResource": {
+                "title": "Task Resource",
+                "description": "Task resource response structure",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/Task"
+                    }
+                ]
+            },
             "User": {
                 "title": "User",
                 "required": [
@@ -1126,6 +1197,13 @@
                     }
                 },
                 "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
             }
         }
     },

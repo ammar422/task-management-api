@@ -1,4 +1,5 @@
 {
     "Users": true,
-    "Tasks": true
+    "Tasks": true,
+    "Audit": true
 }

@@ -2,9 +2,12 @@
 
 namespace Modules\Tasks\Services;
 
+use Modules\Tasks\Jobs\TaskJob;
 use App\Http\Helpers\ApiResponse;
 use Illuminate\Support\Facades\Auth;
+use Modules\Audit\Services\AuditService;
 use Modules\Tasks\Repositories\TaskRepository;
+use Illuminate\Auth\Access\AuthorizationException;
 
 class TaskService
 {
@@ -27,10 +30,7 @@ class TaskService
     {
         $data['user_id'] = Auth::id();
         $task = $this->taskRepository->create($data);
-        // $this->auditLog->log('create', 'Task', $task->id, $task->toArray());
-
-        // Mail::to($task->user)->send(new TaskNotification($task, 'created'));
-
+        TaskJob::dispatch('create', $data['user_id'], $task, true);
         return $task;
     }
 
@@ -38,19 +38,8 @@ class TaskService
     {
         $task = $this->taskRepository->find($id);
         $this->authorize($task);
-
-        $original = $task->toArray();
         $this->taskRepository->update($id, $data);
-
-        // if (($data['status'] ?? null) === 'done') {
-        //     Mail::to($task->user)->send(new TaskNotification($task, 'done'));
-        // }
-
-        // $this->auditLog->log('update', 'Task', $id, [
-        //     'before' => $original,
-        //     'after' => $data
-        // ]);
-
+        TaskJob::dispatch('update', auth()->id(), $task, false);
         return $this->taskRepository->find($id);
     }
 
@@ -60,13 +49,23 @@ class TaskService
         $this->authorize($task);
 
         $this->taskRepository->delete($id);
-        // $this->auditLog->log('delete', 'Task', $id, $task->toArray());
+        TaskJob::dispatch('delete', auth()->id(), $task, false);
     }
+
+    public function done($id)
+    {
+        $task = $this->taskRepository->find($id);
+        $this->authorize($task);
+        $this->taskRepository->done($id);
+        TaskJob::dispatch('complete task', auth()->id(), $task, true);
+        return $this->taskRepository->find($id);
+    }
+
 
     private function authorize($task)
     {
         if (Auth::user()->role !== 'admin' && $task->user_id !== Auth::id()) {
-            return ApiResponse::forbidden();
+            throw new AuthorizationException('You are not authorized to update this task.');
         }
     }
 }

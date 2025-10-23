@@ -56,4 +56,10 @@ class TaskRepository
     {
         return Task::destroy($id);
     }
+
+    public function done($id)
+    {
+        $task = $this->find($id);
+        return $task->update(['status' => 'done']);
+    }
 }

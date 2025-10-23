@@ -17,7 +17,7 @@ use Modules\Tasks\Http\Requests\UpdateTaskRequest;
  *     description="APIs for user-specific task operations"
  * )
  */
- 
+
 class TasksController extends Controller
 {
     public function __construct(private TaskService $taskService) {}
@@ -124,6 +124,40 @@ class TasksController extends Controller
     public function destroy($id)
     {
         $this->taskService->delete($id);
+        return ApiResponse::success();
+    }
+
+    /**
+     * @OA\Patch(
+     *     path="/user/tasks/{id}/done",
+     *     summary="Mark a task as done (must be owned by user)",
+     *     description="Marks the specified task as completed by setting its status to `done`. Only the task owner can perform this action.",
+     *     tags={"User-Tasks"},
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="UUID of the task to mark as done",
+     *         @OA\Schema(type="string", format="uuid", example="3fa85f64-5717-4562-b3fc-2c963f66afa6")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Task marked as done successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Success"),
+     *             @OA\Property(property="data", type="object", ref="#/components/schemas/Task")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Forbidden - Task not owned by user"),
+     *     @OA\Response(response=404, description="Task not found")
+     * )
+     */
+    public function done($id)
+    {
+        $this->taskService->done($id);
         return ApiResponse::success();
     }
 }
