@@ -2,16 +2,13 @@
 
 namespace Modules\Users\Services;
 
+use Modules\Audit\Services\AuditService;
 use Modules\Users\Repositories\UserRepository;
 
 class UserService
 {
-    protected $userRepository;
 
-    public function __construct(UserRepository $userRepository)
-    {
-        $this->userRepository = $userRepository;
-    }
+    public function __construct(private UserRepository $userRepository, private AuditService $auditService) {}
 
     public function getAllUsers(array $filters = [])
     {
@@ -28,7 +25,10 @@ class UserService
     public function createUser(array $data)
     {
         $data['password'] = bcrypt($data['password']);
-        return $this->userRepository->createUser($data);
+        $user = $this->userRepository->createUser($data);
+        $this->auditService->log(Auth::id(), 'create', 'User',  $user->id,   $user->toArray());
+
+        return $user;
     }
 
     public function updateUser($id, array $data)
@@ -37,15 +37,33 @@ class UserService
             $data['password'] = bcrypt($data['password']);
         }
         $user = $this->userRepository->findUser($id);
+        $old_user = $user->toArray();
 
-        $this->userRepository->updateUser($id, $data);
+        $updatedUser =  $this->userRepository->updateUser($id, $data);
+        $this->auditService->log(
+            Auth::id(),
+            'updated',
+            'User',
+            $user->id,
+            [
+                'old' => $old_user,
+                'new' => $updatedUser->toArray()
+            ]
+        );
 
         return $user;
     }
 
     public function deleteUser($id, $force = false)
     {
-        $this->userRepository->findUser($id);
+        $user = $this->userRepository->findUser($id);
+        $this->auditService->log(
+            Auth::id(),
+            'deleted',
+            'User',
+            $user->id,
+            $user->toArray()
+        );
 
         return $this->userRepository->destroyUser($id, $force);
     }
@@ -53,6 +71,15 @@ class UserService
     public function restoreUser($id)
     {
         $this->userRepository->restoreUser($id);
+        $user = $this->userRepository->findUser($id);
+        $this->auditService->log(
+            Auth::id(),
+            'restored',
+            'User',
+            $user->id,
+            $user->toArray()
+        );
+
         return $this->userRepository->findUser($id);
     }
 

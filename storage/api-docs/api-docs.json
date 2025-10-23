@@ -12,6 +12,164 @@
         }
     ],
     "paths": {
+        "/admin/audit-logs": {
+            "get": {
+                "tags": [
+                    "Audit"
+                ],
+                "summary": "Get all audit logs (Admin only)",
+                "operationId": "4336f94ebb15aff8b95bb4775fde1875",
+                "parameters": [
+                    {
+                        "name": "action",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "entity",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date_from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "date_to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/user/audit-logs": {
+            "get": {
+                "tags": [
+                    "Audit"
+                ],
+                "summary": "Get current user's audit logs",
+                "operationId": "8c78d684b847ebb77ab5beda29db683b",
+                "parameters": [
+                    {
+                        "name": "action",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "entity",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/audit-logs/entity/{entity}/{entityId}": {
+            "get": {
+                "tags": [
+                    "Audit"
+                ],
+                "summary": "Get audit logs for specific entity",
+                "operationId": "4b33f3bfcf774173212334b2b77b7246",
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "entityId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/audit-logs/recent": {
+            "get": {
+                "tags": [
+                    "Audit"
+                ],
+                "summary": "Get recent activity",
+                "operationId": "d6fdd74833ca51a013f10e48b5c1aafb",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/tasks": {
             "get": {
                 "tags": [
@@ -1002,6 +1160,52 @@
     },
     "components": {
         "schemas": {
+            "AuditLog": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "action": {
+                        "type": "string",
+                        "example": "created"
+                    },
+                    "entity": {
+                        "type": "string",
+                        "example": "Task"
+                    },
+                    "entity_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "changes": {
+                        "type": "object"
+                    },
+                    "user": {
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "created_at_human": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "StoreTaskRequest": {
                 "required": [
                     "title",
@@ -1215,6 +1419,10 @@
         {
             "name": "User-Tasks",
             "description": "APIs for user-specific task operations"
+        },
+        {
+            "name": "Audit",
+            "description": "Audit"
         },
         {
             "name": "Auth",
