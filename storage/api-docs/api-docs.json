@@ -1403,9 +1403,21 @@
                 "type": "object"
             }
         },
+        "parameters": {
+            "Accept": {
+                "name": "Accept",
+                "in": "header",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "default": "application/json"
+                }
+            }
+        },
         "securitySchemes": {
             "bearerAuth": {
                 "type": "http",
+                "description": "Enter token in the format: Bearer {your_token}",
                 "bearerFormat": "JWT",
                 "scheme": "bearer"
             }

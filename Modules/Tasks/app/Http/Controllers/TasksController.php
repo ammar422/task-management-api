@@ -21,8 +21,6 @@ use Modules\Tasks\Http\Requests\UpdateTaskRequest;
 class TasksController extends Controller
 {
     public function __construct(private TaskService $taskService) {}
-
-
     /**
      * @OA\Get(
      *     path="/user/tasks",

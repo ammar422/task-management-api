@@ -20,8 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (app()->environment('local') && !app()->runningInConsole()) {
-            Artisan::call('l5-swagger:generate');
-        }
+        // if (app()->environment('local') && !app()->runningInConsole()) {
+        //     Artisan::call('l5-swagger:generate');
+        // }
     }
 }

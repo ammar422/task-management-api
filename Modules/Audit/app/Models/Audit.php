@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 /**
  * @OA\Schema(
  *     schema="AuditLog",
+ *      type="object",
  *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="action", type="string", example="created"),
  *     @OA\Property(property="entity", type="string", example="Task"),
