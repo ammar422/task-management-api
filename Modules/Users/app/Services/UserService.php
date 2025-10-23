@@ -2,6 +2,7 @@
 
 namespace Modules\Users\Services;
 
+use Illuminate\Support\Facades\Auth;
 use Modules\Audit\Services\AuditService;
 use Modules\Users\Repositories\UserRepository;
 
